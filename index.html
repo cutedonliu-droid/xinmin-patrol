@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>新民國小｜小糾察安全守護站</title>
+  <!-- 讓手機「加入主畫面」時有 APP 標題與全螢幕體驗 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="新民小糾察">
+  <meta name="theme-color" content="#FFB703">
+
+  <style>
+    /* =================================================================
+       【區塊一：CSS 視覺樣式區】負責可愛馬卡龍配色、大圓角與Ｑ彈按鈕動畫
+       ================================================================= */
+    :root {
+      --bg-color: #FFFDF7;          /* 溫暖米白底色 */
+      --primary: #FFB703;           /* 陽光活力黃 */
+      --primary-dark: #E09F00;
+      --secondary: #219EBC;         /* 新民天空藍 */
+      --secondary-dark: #167991;
+      --accent: #FB8500;            /* 亮橘強調色 */
+      --danger: #EF476F;            /* 溫和提醒紅 */
+      --success: #06D6A0;           /* 乖寶寶薄荷綠 */
+      --text-main: #2B2D42;
+      --card-bg: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding-bottom: 40px;
+    }
+
+    /* 頂部可愛標題列 */
+    header {
+      background: linear-gradient(135deg, #FFB703 0%, #FD9E02 100%);
+      color: white;
+      padding: 16px 20px;
+      text-align: center;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 4px 12px rgba(255, 183, 3, 0.3);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: 1px;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.15);
+    }
+
+    .status-bar {
+      font-size: 0.85rem;
+      margin-top: 6px;
+      background: rgba(255, 255, 255, 0.25);
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* 白色圓角卡片區塊 */
+    .card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      border: 2px solid #F3EFE0;
+    }
+
+    .step-title {
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: var(--secondary-dark);
+      margin: 0 0 12px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-badge {
+      background: var(--secondary);
+      color: white;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+
+    /* Ｑ彈可愛按鈕網格 */
+    .btn-grid {
+      display: grid;
+      gap: 10px;
+    }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .grid-5 { grid-template-columns: repeat(5, 1fr); }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+
+    .cute-btn {
+      background: #F8F9FA;
+      border: 2px solid #E9ECEF;
+      border-bottom: 5px solid #DEE2E6;
+      border-radius: 16px;
+      padding: 12px 6px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.12s ease;
+      text-align: center;
+      user-select: none;
+    }
+
+    .cute-btn:active {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+
+    /* 按鈕被選中時的狀態 */
+    .cute-btn.selected {
+      background: #E0F7FA;
+      border-color: var(--secondary);
+      border-bottom-color: var(--secondary-dark);
+      color: var(--secondary-dark);
+    }
+
+    /* 違規項目按鈕專屬樣式 */
+    .violation-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 8px;
+      gap: 6px;
+      font-size: 0.98rem;
+    }
+    .violation-btn .emoji {
+      font-size: 1.8rem;
+    }
+    .violation-btn.selected {
+      background: #FFF0F3;
+      border-color: var(--danger);
+      border-bottom-color: #C9184A;
+      color: #C9184A;
+    }
+
+    /* 學生即時資訊與違規次數提示卡 */
+    .student-profile {
+      background: #F0F9FF;
+      border: 2px dashed var(--secondary);
+      border-radius: 18px;
+      padding: 16px;
+      margin-top: 14px;
+      animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .student-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .student-name {
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: var(--text-main);
+    }
+
+    .count-badge {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+    .count-zero {
+      background: #D8F3DC;
+      color: #1B4332;
+    }
+    .count-warn {
+      background: #FFE5EC;
+      color: #C9184A;
+    }
+
+    .history-list {
+      margin: 10px 0 0 0;
+      padding-left: 20px;
+      font-size: 0.9rem;
+      color: #555;
+    }
+    .history-list li {
+      margin-bottom: 4px;
+    }
+
+    /* 備註輸入框 */
+    .note-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 2px solid #E9ECEF;
+      font-size: 1rem;
+      margin-top: 12px;
+      outline: none;
+    }
+    .note-input:focus {
+      border-color: var(--secondary);
+    }
+
+    /* 超大送出按鈕 */
+    .submit-btn {
+      width: 100%;
+      background: linear-gradient(180deg, #06D6A0 0%, #05B587 100%);
+      color: white;
+      border: none;
+      border-bottom: 6px solid #048A67;
+      border-radius: 20px;
+      padding: 16px;
+      font-size: 1.25rem;
+      font-weight: bold;
+      cursor: pointer;
+      letter-spacing: 1px;
+      box-shadow: 0 6px 15px rgba(6, 214, 160, 0.35);
+      transition: all 0.12s;
+    }
+    .submit-btn:active {
+      transform: translateY(4px);
+      border-bottom-width: 2px;
+    }
+    .submit-btn:disabled {
+      background: #ADB5BD;
+      border-bottom-color: #6C757D;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* 密碼登入遮罩 */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-color);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .login-box {
+      background: white;
+      padding: 30px 24px;
+      border-radius: 28px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      border: 3px solid var(--primary);
+      max-width: 360px;
+      width: 100%;
+    }
+    .pass-input {
+      width: 100%;
+      font-size: 1.5rem;
+      text-align: center;
+      letter-spacing: 6px;
+      padding: 12px;
+      border-radius: 16px;
+      border: 2px solid #CED4DA;
+      margin: 16px 0;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- =================================================================
+       【區塊二：HTML 畫面結構區】包含登入鎖與四步驟點選卡片
+       ================================================================= -->
+
+  <!-- 1. 密碼登入畫面 -->
+  <div id="login-screen">
+    <div class="login-box">
+      <div style="font-size: 3rem;">🛡️</div>
+      <h2 style="margin: 8px 0; color: var(--text-main);">新民小糾察執勤系統</h2>
+      <p style="color: #666; font-size: 0.95rem; margin: 0;">請輸入執勤通關密碼</p>
+      <input type="password" id="passcode-input" class="pass-input" inputmode="numeric" placeholder="••••" maxlength="8">
+      <button class="submit-btn" onclick="handleLogin()" id="login-btn">開始執勤 🚀</button>
+      <p id="login-msg" style="color: var(--danger); font-size: 0.9rem; margin-top: 10px;"></p>
+    </div>
+  </div>
+
+  <!-- 2. 主畫面頂部標題 -->
+  <header>
+    <h1>🛡️ 新民小糾察安全守護站</h1>
+    <div class="status-bar" id="header-status">載入資料中...</div>
+  </header>
+
+  <div class="container">
+    
+    <!-- 步驟 1：選擇執勤崗位 -->
+    <div class="card">
+      <div class="step-title"><span class="step-badge">1</span> 我今天的執勤崗位</div>
+      <div class="btn-grid grid-2" id="post-buttons"></div>
+    </div>
+
+    <!-- 步驟 2：點選學生（年級 -> 班級 -> 座號） -->
+    <div class="card">
+      <div class="step-title"><span class="step-badge">2</span> 點選小朋友的班級座號</div>
+      
+      <!-- 2-1 年級按鈕 -->
+      <div style="font-size: 0.9rem; color: #666; margin-bottom: 6px;">① 選擇年級：</div>
+      <div class="btn-grid grid-3" id="grade-buttons"></div>
+
+      <!-- 2-2 班級按鈕（選完年級才出現） -->
+      <div id="class-section" class="hidden" style="margin-top: 14px;">
+        <div style="font-size: 0.9rem; color: #666; margin-bottom: 6px;">② 選擇班級：</div>
+        <div class="btn-grid grid-4" id="class-buttons"></div>
+      </div>
+
+      <!-- 2-3 座號按鈕（選完班級才出現） -->
+      <div id="seat-section" class="hidden" style="margin-top: 14px;">
+        <div style="font-size: 0.9rem; color: #666; margin-bottom: 6px;">③ 選擇座號：</div>
+        <div class="btn-grid grid-5" id="seat-buttons"></div>
+      </div>
+
+      <!-- 2-4 即時跳出學生姓名與歷史違規紀錄卡 -->
+      <div id="student-profile" class="student-profile hidden">
+        <div class="student-header">
+          <div class="student-name" id="sp-name">3年2班 5號 － 王小明</div>
+          <div class="count-badge count-zero" id="sp-badge">✨ 本學期 0 次紀錄</div>
+        </div>
+        <ul class="history-list" id="sp-history"></ul>
+      </div>
+    </div>
+
+    <!-- 步驟 3：點選提醒事項（違規項目） -->
+    <div class="card" id="violation-card">
+      <div class="step-title"><span class="step-badge">3</span> 點選需要提醒的安全事項</div>
+      <div class="btn-grid grid-2" id="violation-buttons"></div>
+      <input type="text" id="note-input" class="note-input" placeholder="✏️ 補充說明（可不填，例如：在東側樓梯口）">
+    </div>
+
+    <!-- 步驟 4：送出按鈕 -->
+    <button class="submit-btn" id="submit-btn" onclick="submitRecord()">✅ 完成紀錄並送出！</button>
+
+  </div>
+
+  <script>
+    /* =================================================================
+       【區塊三：★ 老師專屬修改區 ★】
+       以後想換網址、改崗位名稱、增減違規項目，只要改這裡就好！
+       ================================================================= */
+    
+    // 1. 你的 Google Apps Script 網址（已幫你填好！）
+    const API_URL = "https://script.google.com/macros/s/AKfycbzihVlJv_hL9pIPlbh8-pnxgC_nP0sAJXZrcmDml80eqG6LlhQg0CApZmeiTQw-2LuBEQ/exec";
+
+    // 2. 執勤崗位按鈕清單（可自由增減文字）
+    const POST_OPTIONS = [
+      "🏫 前門(自由三路)",
+      "🚪 後門(重立路)",
+      "🏃 穿堂與中庭",
+      "🪜 走廊與樓梯",
+      "🚦 路口導護崗",
+      "⭐ 機動巡邏崗"
+    ];
+
+    // 3. 違規項目按鈕清單（emoji 是圖示，label 是寫進試算表的名稱）
+    const VIOLATION_OPTIONS = [
+      { emoji: "🏃‍♂️", label: "走廊或樓梯奔跑" },
+      { emoji: "🚶", label: "未依規定路線放學" },
+      { emoji: "🚦", label: "未走斑馬線/闖紅燈" },
+      { emoji: "🚗", label: "誤入文瑞路車道區" },
+      { emoji: "🪖", label: "騎車未戴安全帽" },
+      { emoji: "🍔", label: "邊走邊吃或亂丟垃圾" },
+      { emoji: "🤸", label: "上下樓梯推擠玩耍" },
+      { emoji: "📢", label: "其他安全提醒(填備註)" }
+    ];
+
+
+    /* =================================================================
+       【區塊四：JavaScript 程式邏輯區】負責資料讀取、篩選與即時統計
+       ================================================================= */
+    let currentPasscode = "";
+    let allStudents = [];   // 存放全校學生名單
+    let allRecords = [];    // 存放所有違規紀錄
+
+    // 紀錄目前小糾察點選的狀態
+    let selectedPost = localStorage.getItem("xinmin_last_post") || "";
+    let selectedGrade = "";
+    let selectedClass = "";
+    let selectedStudent = null;
+    let selectedViolation = "";
+
+    // 初始化畫面上的固定按鈕（崗位、違規項目）
+    function initStaticButtons() {
+      // 渲染崗位按鈕
+      const postContainer = document.getElementById("post-buttons");
+      postContainer.innerHTML = "";
+      POST_OPTIONS.forEach(post => {
+        const btn = document.createElement("button");
+        btn.className = "cute-btn" + (selectedPost === post ? " selected" : "");
+        btn.textContent = post;
+        btn.onclick = () => {
+          selectedPost = post;
+          localStorage.setItem("xinmin_last_post", post); // 記住上次選的崗位
+          initStaticButtons();
+        };
+        postContainer.appendChild(btn);
+      });
+
+      // 渲染違規項目按鈕
+      const vioContainer = document.getElementById("violation-buttons");
+      vioContainer.innerHTML = "";
+      VIOLATION_OPTIONS.forEach(item => {
+        const btn = document.createElement("button");
+        btn.className = "cute-btn violation-btn" + (selectedViolation === item.label ? " selected" : "");
+        btn.innerHTML = `<span class="emoji">${item.emoji}</span><span>${item.label}</span>`;
+        btn.onclick = () => {
+          selectedViolation = item.label;
+          initStaticButtons();
+        };
+        vioContainer.appendChild(btn);
+      });
+    }
+
+    // 處理登入與從 Google 試算表抓取資料
+    async function handleLogin() {
+      const code = document.getElementById("passcode-input").value.trim();
+      const msg = document.getElementById("login-msg");
+      const btn = document.getElementById("login-btn");
+
+      if (!code) {
+        msg.textContent = "請先輸入通關密碼喔！";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "連線資料庫中... ⏳";
+      msg.textContent = "";
+
+      try {
+        const response = await fetch(`${API_URL}?action=getData&code=${encodeURIComponent(code)}`);
+        const result = await response.json();
+
+        if (result.status === "success") {
+          currentPasscode = code;
+          allStudents = result.students;
+          allRecords = result.records;
+
+          // 隱藏登入畫面，顯示主畫面
+          document.getElementById("login-screen").classList.add("hidden");
+          document.getElementById("header-status").textContent = `已連線｜全校 ${allStudents.length} 位學生資料就緒`;
+          
+          initStaticButtons();
+          renderGradeButtons();
+        } else {
+          msg.textContent = result.message || "密碼錯誤，請再試一次！";
+        }
+      } catch (error) {
+        msg.textContent = "連線失敗，請檢查網路或 Apps Script 部署設定！";
+        console.error(error);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "開始執勤 🚀";
+      }
+    }
+
+    // 渲染「年級」按鈕（自動從學生名單抓出有哪些年級並排序）
+    function renderGradeButtons() {
+      const grades = [...new Set(allStudents.map(s => s.grade))].sort((a, b) => Number(a) - Number(b));
+      const container = document.getElementById("grade-buttons");
+      container.innerHTML = "";
+
+      grades.forEach(g => {
+        const btn = document.createElement("button");
+        btn.className = "cute-btn" + (selectedGrade === g ? " selected" : "");
+        btn.textContent = `${g} 年級`;
+        btn.onclick = () => {
+          selectedGrade = g;
+          selectedClass = "";
+          selectedStudent = null;
+          document.getElementById("student-profile").classList.add("hidden");
+          document.getElementById("seat-section").classList.add("hidden");
+          renderGradeButtons();
+          renderClassButtons(g);
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    // 渲染「班級」按鈕
+    function renderClassButtons(grade) {
+      const classes = [...new Set(
+        allStudents.filter(s => s.grade === grade).map(s => s.classNum)
+      )].sort((a, b) => Number(a) - Number(b));
+
+      const section = document.getElementById("class-section");
+      const container = document.getElementById("class-buttons");
+      section.classList.remove("hidden");
+      container.innerHTML = "";
+
+      classes.forEach(c => {
+        const btn = document.createElement("button");
+        btn.className = "cute-btn" + (selectedClass === c ? " selected" : "");
+        btn.textContent = `${c} 班`;
+        btn.onclick = () => {
+          selectedClass = c;
+          selectedStudent = null;
+          document.getElementById("student-profile").classList.add("hidden");
+          renderClassButtons(grade);
+          renderSeatButtons(grade, c);
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    // 渲染「座號」按鈕（像賓果卡一樣排開）
+    function renderSeatButtons(grade, classNum) {
+      const studentsInClass = allStudents
+        .filter(s => s.grade === grade && s.classNum === classNum)
+        .sort((a, b) => Number(a.seat) - Number(b.seat));
+
+      const section = document.getElementById("seat-section");
+      const container = document.getElementById("seat-buttons");
+      section.classList.remove("hidden");
+      container.innerHTML = "";
+
+      studentsInClass.forEach(stu => {
+        const btn = document.createElement("button");
+        const isSelected = selectedStudent && selectedStudent.seat === stu.seat;
+        btn.className = "cute-btn" + (isSelected ? " selected" : "");
+        btn.textContent = stu.seat.padStart(2, "0"); // 顯示 01, 02...
+        btn.onclick = () => {
+          selectedStudent = stu;
+          renderSeatButtons(grade, classNum);
+          showStudentProfile(stu);
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    // ★ 核心功能：點選座號後，立刻顯示學生姓名與歷史違規次數/內容 ★
+    function showStudentProfile(stu) {
+      const profileCard = document.getElementById("student-profile");
+      const nameEl = document.getElementById("sp-name");
+      const badgeEl = document.getElementById("sp-badge");
+      const historyEl = document.getElementById("sp-history");
+
+      // 篩選出該生所有的歷史違規紀錄
+      const stuRecords = allRecords.filter(r => 
+        r.grade === stu.grade && r.classNum === stu.classNum && r.seat === stu.seat
+      );
+
+      nameEl.textContent = `${stu.grade}年${stu.classNum}班 ${stu.seat}號 － ${stu.name}`;
+
+      if (stuRecords.length === 0) {
+        badgeEl.className = "count-badge count-zero";
+        badgeEl.textContent = "✨ 本學期 0 次紀錄（首次提醒）";
+        historyEl.innerHTML = "<li>太棒了！之前沒有任何違規紀錄喔～</li>";
+      } else {
+        badgeEl.className = "count-badge count-warn";
+        badgeEl.textContent = `⚠️ 本學期已累計 ${stuRecords.length} 次`;
+        historyEl.innerHTML = stuRecords.map(r => 
+          `<li><strong>${r.time}</strong>：${r.item} ${r.note ? `(${r.note})` : ""}</li>`
+        ).join("");
+      }
+
+      profileCard.classList.remove("hidden");
+    }
+
+    // 送出新紀錄到 Google 試算表
+    async function submitRecord() {
+      if (!selectedPost) {
+        alert("請先在步驟 1 選擇「執勤崗位」喔！");
+        return;
+      }
+      if (!selectedStudent) {
+        alert("請先在步驟 2 選好「年級、班級、座號」喔！");
+        return;
+      }
+      if (!selectedViolation) {
+        alert("請先在步驟 3 點選一項「安全提醒事項」喔！");
+        return;
+      }
+
+      const btn = document.getElementById("submit-btn");
+      const noteText = document.getElementById("note-input").value.trim();
+
+      btn.disabled = true;
+      btn.textContent = "正在傳送紀錄... 📡";
+
+      const payload = {
+        code: currentPasscode,
+        post: selectedPost,
+        grade: selectedStudent.grade,
+        classNum: selectedStudent.classNum,
+        seat: selectedStudent.seat,
+        name: selectedStudent.name,
+        item: selectedViolation,
+        note: noteText
+      };
+
+      try {
+        // 使用 text/plain 避免瀏覽器 CORS 預檢問題，Apps Script 一樣能用 JSON.parse 解析
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+
+        if (result.status === "success") {
+          // 1. 立刻把這筆新紀錄加進前端暫存，讓畫面上的次數馬上 +1！
+          const now = new Date();
+          const timeStr = `${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+          
+          allRecords.push({
+            time: timeStr,
+            post: selectedPost,
+            grade: selectedStudent.grade,
+            classNum: selectedStudent.classNum,
+            seat: selectedStudent.seat,
+            name: selectedStudent.name,
+            item: selectedViolation,
+            note: noteText
+          });
+
+          // 2. 更新學生資訊卡，讓小糾察親眼看到次數變多！
+          showStudentProfile(selectedStudent);
+
+          // 3. 清除違規選項與備註，方便登記下一位小朋友
+          selectedViolation = "";
+          document.getElementById("note-input").value = "";
+          initStaticButtons();
+
+          alert(`🌟 登記成功！已記錄【${selectedStudent.name}】的安全提醒。`);
+        } else {
+          alert("登記失敗：" + result.message);
+        }
+      } catch (err) {
+        alert("傳送時發生網路錯誤，請再試一次！");
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✅ 完成紀錄並送出！";
+      }
+    }
+  </script>
+</body>
+</html>
